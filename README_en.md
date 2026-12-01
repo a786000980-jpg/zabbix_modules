@@ -50,4 +50,10 @@ Then scan and enable **Switch Visual Panel** under Administration → Modules, a
 
 ## License
 
-Zabbix license terms apply: https://www.zabbix.com/license . Retain original author and upstream third-party attribution when redistributing.
+This project is licensed under the **GNU General Public License v2.0 (GPL-2.0)**, consistent with the Zabbix license terms declared by the upstream Zabbix / X-Mars modules. The full text is in the root [LICENSE](./LICENSE); see also https://www.zabbix.com/license .
+
+- Original author: [@X-Mars](https://github.com/X-Mars) ([upstream module](https://github.com/X-Mars/zabbix_modules/tree/master/zabbix_switch_visual))
+- Upstream credit: [Mauro Serafini / Zabbix Switch Visual Widget](https://github.com/Mauro-Serafini/Zabbix-Switch-Visual-Widget)
+- Fork maintainer: [@a786000980-jpg](https://github.com/a786000980-jpg)
+
+Redistribution or modification must retain this attribution and the `LICENSE` file. This fork is supported by its maintainer, not by the original author.

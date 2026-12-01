@@ -50,4 +50,10 @@ sed -i 's/"manifest_version": 2.0/"manifest_version": 1.0/' /usr/share/zabbix/mo
 
 ## 许可证
 
-遵循 Zabbix 许可证条款：https://www.zabbix.com/license 。分发时请保留原作者及上游第三方署名。
+本项目采用 **GNU General Public License v2.0（GPL-2.0）**，与上游 Zabbix / X-Mars 模块声明的 Zabbix 许可证条款保持一致。完整条款见仓库根目录 [LICENSE](./LICENSE)，Zabbix 官方说明见 https://www.zabbix.com/license 。
+
+- 原作者：[@X-Mars](https://github.com/X-Mars)（[原项目模块](https://github.com/X-Mars/zabbix_modules/tree/master/zabbix_switch_visual)）
+- 上游致谢：[Mauro Serafini / Zabbix Switch Visual Widget](https://github.com/Mauro-Serafini/Zabbix-Switch-Visual-Widget)
+- 本修改版维护者：[@a786000980-jpg](https://github.com/a786000980-jpg)
+
+分发、修改或再发布时请保留上述署名及 `LICENSE` 文件。本修改版由维护者自行支持，原作者不承担支持责任。

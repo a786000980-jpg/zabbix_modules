@@ -138,4 +138,4 @@ zabbix_switch_visual/
 
 ## 许可证
 
-遵循 Zabbix 许可证条款：https://www.zabbix.com/license
+本模块采用 **GPL-2.0**，与上游 Zabbix 许可证条款一致。完整条款见仓库根目录 [LICENSE](../LICENSE)，Zabbix 官方说明见 https://www.zabbix.com/license 。分发时请保留原作者 [@X-Mars](https://github.com/X-Mars) 与上游 [Mauro Serafini](https://github.com/Mauro-Serafini/Zabbix-Switch-Visual-Widget) 的署名；本修改版由 [@a786000980-jpg](https://github.com/a786000980-jpg) 维护。

@@ -77,4 +77,4 @@ Then open **Administration → Modules**, scan the directory and enable **Switch
 
 ## License
 
-Zabbix license terms apply: https://www.zabbix.com/license
+This module is licensed under **GPL-2.0**, consistent with the upstream Zabbix license terms. The full text is in the repository root [LICENSE](../LICENSE); see also https://www.zabbix.com/license . Redistribution must retain the attribution to [@X-Mars](https://github.com/X-Mars) and upstream [Mauro Serafini](https://github.com/Mauro-Serafini/Zabbix-Switch-Visual-Widget). This fork is maintained by [@a786000980-jpg](https://github.com/a786000980-jpg).

@@ -7,6 +7,7 @@
 - 本仓库按发布包命名统一版本标识：`manifest.json`、`install.sh`、`DEPLOY.md` 由 1.8.23 对齐为 1.8.24。
 - `install.sh` 改为以脚本所在目录作为模块目录（支持显式传参），兼容独立 zip 部署与整仓 `git clone` 部署（`zabbix_switch_visual` 目录名）；增加 `manifest.json` 校验，避免误操作其它目录。
 - 新增中文/英文 README 与本变更记录，补充仓库级索引。
+- 补充仓库根目录 `LICENSE`（GPL-2.0）与许可证说明，保留 @X-Mars 及上游 Mauro Serafini 署名。
 - 说明：原始发布包未提供 1.8.24 相对 1.8.23 的功能变更清单，故本记录只登记可核实的内容，不对差异做推测。
 
 ## 1.8.23
