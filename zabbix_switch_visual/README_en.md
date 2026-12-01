@@ -15,7 +15,7 @@ A Zabbix dashboard widget that renders switch ports as a physical chassis panel.
 - Zabbix 6.0.x (set `manifest_version` to 1.0)
 - Zabbix 7.0.x / 7.4.x / 8.0.x (manifest_version 2.0)
 
-Current version: **1.8.24**. See [CHANGELOG.md](CHANGELOG.md) for the fix history.
+Current version: **1.8.26**. See [CHANGELOG.md](CHANGELOG.md) for the fix history.
 
 ## Features
 

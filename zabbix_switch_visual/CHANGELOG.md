@@ -2,6 +2,20 @@
 
 > 本项目基于原作者 [@X-Mars](https://github.com/X-Mars) 的 [zabbix_switch_visual](https://github.com/X-Mars/zabbix_modules/tree/master/zabbix_switch_visual) 模块修改，由 [@a786000980-jpg](https://github.com/a786000980-jpg) 根据自定义需求维护。上游致谢 [Mauro Serafini](https://github.com/Mauro-Serafini/Zabbix-Switch-Visual-Widget)。以下记录为本修改版的变更。
 
+## 1.8.26
+
+相对 1.8.24 的代码变更（发布包未提供 1.8.25 独立变更记录，以下按代码差异整理）：
+
+| # | 问题 | 修复 |
+|---|---|---|
+| 10 | 部分交换机不显示品牌标记或型号：`system.objectid` / `system.descr` / `system.hw.model` 等监控项同前缀有多个时取数据库行序首条，且 Zabbix 8.0 文本项的 `lastvalue` 可能为空 | `itemValueByKeyPrefix()` 改为按最小 `itemid` 稳定选取；`lastvalue` 为空时按 `value_type` 调用 `history.get` 回退读取，并按 itemid + 类型缓存 |
+| 11 | 名称型接口的别名匹配不到，别名不显示 | `fetchAliases()` 改用与端口映射一致的身份（ifIndex 或 `n:<接口名>`），并支持历史回退 |
+| 12 | 无历史数据的端口被误标“离线 ≥30 天” | 仅当历史探测确实读到数据才输出窗口下限；批量状态查询 limit 由 ×3 提高到 ×20，避免密集监控项饿死其它项 |
+| 13 | 1 Mbps 速率（`ifSpeed` = 1,000,000 bps）被当作 Mbps 原值，导致速率着色错误 | 归一化判断由 `> 1000000` 改为 `>= 1000000`（`DataFetcher.php` 与 `widget.view.php` 共 5 处） |
+| 14 | 拖拽排序保存失败的响应含转义引号时解析失败，提示不显示 | JS 改为逐个候选 JSON 对象解析，不再用 `[^"]*` 正则匹配 |
+| 15 | `resolveState()` 过早读取 `has_active_trigger`（此时均为 `false`） | 移除该分支，活动告警统一在 `fetchAll()` 后按严重性处理 |
+| 16 | `formatUptime()` 对浮点直接取模；错误信息重复 HTML 转义 | 显式转整型取模；`CDiv` 已自动转义，去掉手工 `htmlspecialchars` |
+
 ## 1.8.24
 
 - 本仓库按发布包命名统一版本标识：`manifest.json`、`install.sh`、`DEPLOY.md` 由 1.8.23 对齐为 1.8.24。

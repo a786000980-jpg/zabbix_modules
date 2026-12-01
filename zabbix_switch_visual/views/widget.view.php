@@ -606,7 +606,7 @@ $make_tip = static function(int $pos, array $port, string $alias) use ($tip_css,
         : '';
 
     // Normalize speed to Mbps: ifSpeed returns bps (1e9 for 1 Gbps); ifHighSpeed returns Mbps (1000 for 1 Gbps)
-    $speed_mbps = $speed > 1000000 ? (int) round($speed / 1e6) : $speed;
+    $speed_mbps = $speed >= 1000000 ? (int) round($speed / 1e6) : $speed;
 
     // Speed label: show negotiated speed with unit
     $spd_label = 'N/A';
@@ -710,7 +710,7 @@ $make_tip = static function(int $pos, array $port, string $alias) use ($tip_css,
 $spd_cls_of = static function(?array $p): string {
     if ($p === null) return '';
     $v = (int) ($p['speed_negotiated'] ?? 0);
-    $m = $v > 1000000 ? (int) round($v / 1e6) : $v;
+    $m = $v >= 1000000 ? (int) round($v / 1e6) : $v;
     if ($m >= 10000) return ' sw-spd-10g';
     if ($m > 0 && $m <= 100) return ' sw-spd-100m';
     return '';
@@ -741,7 +741,7 @@ $make_shape_pw = static function(int $pos, ?array $port, string $alias, bool $is
     if ($port_shape === 1) {
         $body->addClass('sw-c-' . $s);
         $spd_val  = (int) ($port['speed_negotiated'] ?? 0);
-        $spd_mbps = $spd_val > 1000000 ? (int) round($spd_val / 1e6) : $spd_val;
+        $spd_mbps = $spd_val >= 1000000 ? (int) round($spd_val / 1e6) : $spd_val;
         if ($spd_mbps >= 10000)                    $body->addClass('sw-spd-10g');
         elseif ($spd_mbps > 0 && $spd_mbps <= 100) $body->addClass('sw-spd-100m');
     } else {
@@ -850,7 +850,8 @@ $apply_manual_aliases = static function(array $port_aliases) use ($fields): arra
 if ($error !== null) {
 
     $chassis = (new CDiv())->addClass('sw-chassis');
-    $chassis->addItem((new CDiv('Error: ' . htmlspecialchars($error)))->addClass('sw-empty sw-err'));
+    // CDiv escapes its text already — no manual htmlspecialchars here.
+    $chassis->addItem((new CDiv('Error: ' . $error))->addClass('sw-empty sw-err'));
     $outer->addItem($chassis);
 
 } elseif ($no_host) {
@@ -1046,7 +1047,7 @@ if ($error !== null) {
         $s     = $sfx($state);
 
         $speed_val  = (int) ($port['speed_negotiated'] ?? 0);
-        $speed_mbps = $speed_val > 1000000 ? (int) round($speed_val / 1e6) : $speed_val;
+        $speed_mbps = $speed_val >= 1000000 ? (int) round($speed_val / 1e6) : $speed_val;
         $spd_cls    = '';
         if ($speed_mbps >= 10000)       $spd_cls = ' sw-spd-10g';
         elseif ($speed_mbps <= 100 && $speed_mbps > 0) $spd_cls = ' sw-spd-100m';

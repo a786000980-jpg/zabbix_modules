@@ -1,5 +1,5 @@
 #!/bin/bash
-# switch_visual 1.8.24 一键部署脚本
+# switch_visual 1.8.26 一键部署脚本
 # 用法: bash install.sh [模块目录]
 # 默认使用脚本所在目录，兼容独立 zip 部署与整仓 git clone 部署。
 
@@ -7,7 +7,7 @@ set -e
 
 MODULE_DIR="${1:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)}"
 
-echo "=== switch_visual 1.8.24 部署开始 ==="
+echo "=== switch_visual 1.8.26 部署开始 ==="
 echo "模块目录: $MODULE_DIR"
 
 # 1. 校验目录（必须包含 manifest.json，避免误操作其它目录）

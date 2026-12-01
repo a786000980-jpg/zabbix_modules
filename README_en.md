@@ -13,7 +13,7 @@ This repository contains the `zabbix_switch_visual` module and a `zabbix-no-slid
 
 ## Module
 
-- [zabbix_switch_visual](./zabbix_switch_visual/) — version **1.8.24**
+- [zabbix_switch_visual](./zabbix_switch_visual/) — version **1.8.26**
   - [Chinese docs](./zabbix_switch_visual/README.md) · [English docs](./zabbix_switch_visual/README_en.md) · [Changelog](./zabbix_switch_visual/CHANGELOG.md) · [Deployment](./zabbix_switch_visual/DEPLOY.md)
 
 ## Ops script: disable dashboard slideshow (Zabbix 8.0 only)
@@ -32,6 +32,7 @@ It hides the slideshow button via CSS, disables auto-play in JavaScript and sets
 ## Main changes from upstream
 
 - Module-level Chinese localization for labels, hover details and the summary bar.
+- Fixed missing brand marks / models on some switches: deterministic lowest-itemid selection for shared key prefixes and a history fallback when `lastvalue` is empty (Zabbix 8.0 text items).
 - Severity-based problem colouring: red for high/disaster, amber for warning/average, gray for link-down ports.
 - Bidirectional utilization display (↓RX% ↑TX%) instead of receive-only.
 - Traffic unit and "change per second" preprocessing detection fixes; raw error counters no longer treated as error rates.

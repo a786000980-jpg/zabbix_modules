@@ -13,7 +13,7 @@
 
 ## 模块
 
-- [zabbix_switch_visual](./zabbix_switch_visual/) — 当前版本 **1.8.24**
+- [zabbix_switch_visual](./zabbix_switch_visual/) — 当前版本 **1.8.26**
   - [中文文档](./zabbix_switch_visual/README.md) · [English](./zabbix_switch_visual/README_en.md) · [变更记录](./zabbix_switch_visual/CHANGELOG.md) · [部署说明](./zabbix_switch_visual/DEPLOY.md)
 
 ![交换机面板效果预览](./zabbix_switch_visual/images/1.png)
@@ -36,6 +36,7 @@ sudo bash zabbix-no-slideshow/zabbix-no-slideshow-v2.sh -r   # 回滚（不恢�
 ## 相对原项目的主要修改
 
 - 模块级中文本地化，中文界面下标签、悬浮提示与汇总栏自动显示中文。
+- 修复部分交换机不显示品牌标记与型号：同前缀监控项按最小 `itemid` 稳定取值，`lastvalue` 为空时回退读取历史值（适配 Zabbix 8.0 文本项）。
 - 告警按严重性分级染色：严重/灾难标红、警告/一般严重标黄、链路 Down 保持灰色。
 - 悬浮提示利用率改为双向显示（↓接收% ↑发送%），修复发送方向打满却显示 0% 的问题。
 - 修正流量单位/“每秒变化”预处理识别，避免 8 倍偏差；错误包累计计数器不再被误判为错误率。

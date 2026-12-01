@@ -90,11 +90,18 @@ class CWidgetSwitchVisual extends CWidget {
 					if (text === null) return;
 					// The action answers {"success":...,"error":"..."}; Zabbix wraps
 					// it in the page layout, so pull the payload out of the HTML.
-					const m = text.match(/\{"success":(true|false),"error":"[^"]*"\}/);
-					if (!m) return;
+					// Parse each candidate instead of regexing the string: an error
+					// message with escaped quotes (\") would break a naive [^"]* match.
 					let res = null;
-					try { res = JSON.parse(m[0]); } catch (_) {}
-					if (!res || !res.success) {
+					const candidates = text.match(/\{[^{}]*"success"[^{}]*\}/g) || [];
+					for (const c of candidates) {
+						try {
+							const o = JSON.parse(c);
+							if (o && typeof o.success === 'boolean') { res = o; break; }
+						} catch (_) {}
+					}
+					if (!res) return;
+					if (!res.success) {
 						const err = res && res.error ? res.error : 'unknown';
 						console.warn('switch_visual: 拖拽顺序保存失败 (' + err + ')'
 							+ ' — 检查模块 data/ 目录属主是否为 www-data: chown -R www-data:www-data <module>/data');

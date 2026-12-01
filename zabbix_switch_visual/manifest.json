@@ -4,7 +4,7 @@
     "type": "widget",
     "name": "Switch Visual Panel",
     "namespace": "SwitchVisual",
-    "version": "1.8.24",
+    "version": "1.8.26",
     "author": "Mauro Serafini",
     "description": "Visual panel for switch port monitoring with auto vendor/port detection.",
     "widget": {

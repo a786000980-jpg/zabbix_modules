@@ -28,6 +28,8 @@ class DataFetcher {
      * rate threshold marks every port red.
      */
     private array $rate_items     = [];
+    /** itemid → last history value, cached per request (lastvalue backstop) */
+    private array $history_cache  = [];
 
     public function __construct(array $config) {
         $this->config = $config;
@@ -590,12 +592,66 @@ class DataFetcher {
     }
 
     private function itemValueByKeyPrefix(string $pre): string {
+        // Deterministic: when several items share the prefix, prefer the lowest
+        // itemid (normally the primary SNMP interface) over DB row order.
+        $candidates = [];
         foreach ($this->all_items as $it) {
-            if (strpos((string) $it['key_'], $pre) === 0) {
-                return trim((string) $it['lastvalue']);
+            if (strpos((string) $it['key_'], $pre) === 0) $candidates[] = $it;
+        }
+        usort($candidates, static fn(array $a, array $b): int =>
+              (int) ($a['itemid'] ?? 0) <=> (int) ($b['itemid'] ?? 0));
+        foreach ($candidates as $it) {
+            $val = trim((string) ($it['lastvalue'] ?? ''));
+            // Zabbix 8.0: text items can have an empty API lastvalue while the
+            // real value is already in history_str/history_text. Backstop it.
+            if ($val === '') {
+                $val = $this->historyFallback($it['itemid'] ?? '', $it['value_type'] ?? null);
             }
+            if ($val !== '') return $val;
         }
         return '';
+    }
+
+    /**
+     * Fetch the newest history value for one item when item.get.lastvalue is empty.
+     * Zabbix 8 history.get requires an explicit "history" matching value_type;
+     * without it the call silently returns an empty array. Cached per itemid +
+     * value_type so the same lookup never repeats inside one request.
+     */
+    private function historyFallback($itemid, $valueType = null): string {
+        $itemid = (string) $itemid;
+        if ($itemid === '' || $itemid === '0') return '';
+        $cache_key = $itemid . '|' . ($valueType === null ? 'auto' : (string) (int) $valueType);
+        if (array_key_exists($cache_key, $this->history_cache)) return $this->history_cache[$cache_key];
+
+        $val = '';
+        // value_type: 0=float, 1=str, 2=log, 3=uint, 4=text
+        $types = ($valueType === null) ? [1, 4, 0, 3, 2] : [(int) $valueType];
+        foreach ($types as $h) {
+            try {
+                $rows = \API::History()->get([
+                    'output'    => ['itemid', 'clock', 'value'],
+                    'history'   => $h,
+                    'itemids'   => [$itemid],
+                    'sortfield' => 'clock',
+                    'sortorder' => 'DESC',
+                    'limit'     => 1,
+                ]);
+                if (is_array($rows) && isset($rows[0]['value'])) {
+                    $val = trim((string) $rows[0]['value']);
+                    if ($val !== '') break;
+                }
+            } catch (\Throwable $e) {
+                // history.get may reject a wrong type — try the next one, but
+                // leave a trace instead of failing silently.
+                error_log('switch_visual: history.get failed itemid=' . $itemid
+                    . ' history=' . $h . ': ' . $e->getMessage());
+            }
+        }
+        // Only cache a real value: an empty result may be a transient API failure
+        // or a stale value_type, so allow a later call with a different type to retry.
+        if ($val !== '') $this->history_cache[$cache_key] = $val;
+        return $val;
     }
 
     /**
@@ -1322,6 +1378,7 @@ class DataFetcher {
                    153600, 307200, 614400, 1228800, 2592000];
         $prev   = [];   // pos → last age at which the port was still DOWN
         $up_at  = [];   // pos → first age at which the port was still UP
+        $seen   = [];   // pos → at least one history value was actually found
 
         foreach ($ladder as $age) {
             $items = [];
@@ -1334,6 +1391,7 @@ class DataFetcher {
             $vals = $this->statusSnapshot($items, $now - $age);
             foreach ($targets as $pos => $iid) {
                 if (isset($up_at[$pos]) || !array_key_exists($iid, $vals)) continue;
+                $seen[$pos] = true;
                 if ((string) $vals[$iid] === '1') {
                     $up_at[$pos] = $age;
                 } else {
@@ -1345,7 +1403,9 @@ class DataFetcher {
         $window = end($ladder);
         foreach ($targets as $pos => $iid) {
             if (!isset($up_at[$pos])) {
-                // Down for the whole history window — report the window as a floor.
+                // No history data at all is NOT the same as "down for 30 days".
+                // Only claim the window as a floor when we actually saw data.
+                if (empty($seen[$pos])) continue;
                 $ports[$pos]['last_change']      = $now - $window;
                 $ports[$pos]['down_since_floor'] = true;
                 continue;
@@ -1378,7 +1438,8 @@ class DataFetcher {
                     'time_till' => $ts,
                     'sortfield' => 'clock',
                     'sortorder' => 'DESC',
-                    'limit'     => count($itemids) * 3,
+                    // A dense item must not starve the others in one shared call.
+                    'limit'     => count($itemids) * 20,
                 ]);
             } catch (\Throwable $e) {
                 continue;
@@ -1482,7 +1543,7 @@ class DataFetcher {
         $aliases = [];
         try {
             $items = \API::Item()->get([
-                'output'                 => ['key_', 'lastvalue'],
+                'output'                 => ['itemid', 'key_', 'lastvalue', 'value_type'],
                 'hostids'                => [$hostid],
                 'search'                 => ['key_' => $alias_pat],
                 'searchWildcardsEnabled' => true,
@@ -1490,10 +1551,16 @@ class DataFetcher {
             ]);
             if (is_array($items)) {
                 foreach ($items as $item) {
-                    $iface = self::matchWildcard($alias_pat, (string) $item['key_']);
-                    if ($iface !== null) {
-                        $aliases[(string) $iface] = trim((string) $item['lastvalue']);
+                    // Use the same identity as the port map: ifIndex for net.if.*
+                    // keys, "n:<name>" for name-style keys. Raw wildcard fragment
+                    // would never match a name-style iface_to_pos entry.
+                    $iface = $this->ifaceKeyForTrigger($alias_pat, (string) $item['key_']);
+                    if ($iface === null) continue;
+                    $val = trim((string) ($item['lastvalue'] ?? ''));
+                    if ($val === '') {
+                        $val = $this->historyFallback($item['itemid'] ?? '', $item['value_type'] ?? null);
                     }
+                    $aliases[$iface] = $val;
                 }
             }
         } catch (\Throwable $e) {}
@@ -1551,7 +1618,7 @@ class DataFetcher {
         if ($key_map !== []) {
             try {
                 $items = \API::Item()->get([
-                    'output'   => ['key_', 'lastvalue'],
+                    'output'   => ['itemid', 'key_', 'lastvalue', 'value_type'],
                     'hostids'  => [$hostid],
                     'filter'   => ['key_' => array_keys($key_map)],
                     'webitems' => true,
@@ -1560,7 +1627,10 @@ class DataFetcher {
                     foreach ($items as $item) {
                         $field = $key_map[(string) $item['key_']] ?? null;
                         if ($field === null) continue;
-                        $val = (string) $item['lastvalue'];
+                        $val = (string) ($item['lastvalue'] ?? '');
+                        if ($val === '') {
+                            $val = $this->historyFallback($item['itemid'] ?? '', $item['value_type'] ?? null);
+                        }
                         $result[$field] = ($field === 'uptime') ? self::formatUptime((float) $val) : $val;
                     }
                 }
@@ -1654,7 +1724,7 @@ class DataFetcher {
         $speed_raw    = (int)   ($raw['speed_negotiated'] ?? 0);
         // ifHighSpeed returns Mbps (e.g. 1000 for 1 Gbps); ifSpeed returns bps (e.g. 1_000_000_000).
         // Normalize to bytes/sec so we can compare directly with bw_in/bw_out (bytes/sec).
-        $speed_mbps   = $speed_raw > 1_000_000 ? (int) round($speed_raw / 1_000_000) : $speed_raw;
+        $speed_mbps   = $speed_raw >= 1_000_000 ? (int) round($speed_raw / 1_000_000) : $speed_raw;
         $speed_Bps    = $speed_mbps * 125_000;  // 1 Mbps = 125,000 B/s
         $bw_in        = (float) ($raw['bw_in']  ?? 0.0);
         $bw_out       = (float) ($raw['bw_out'] ?? 0.0);
@@ -1673,7 +1743,9 @@ class DataFetcher {
         $warn     = (float) ($config['warn_err_threshold']  ?? 1.0);
         $util_thr = (float) ($config['warn_util_threshold'] ?? 80.0);
 
-        if (($err > 0 && $crit > 0 && $err >= $crit) || ($raw['has_active_trigger'] ?? false)) {
+        // Active triggers are applied later in fetchAll(); at this point every
+        // port has has_active_trigger=false, so do not branch on it here.
+        if ($err > 0 && $crit > 0 && $err >= $crit) {
             $state = 'red';
         } elseif ($err > 0 && $warn > 0 && $err >= $warn) {
             $state = 'amber';
@@ -1935,9 +2007,10 @@ class DataFetcher {
 
     private static function formatUptime(float $s): string {
         if ($s <= 0.0) return '';
-        $d = (int) ($s / 86400);
-        $h = (int) (($s % 86400) / 3600);
-        $m = (int) (($s % 3600) / 60);
+        $t = (int) $s;   // modulo needs an int; make the truncation explicit
+        $d = (int) ($t / 86400);
+        $h = (int) (($t % 86400) / 3600);
+        $m = (int) (($t % 3600) / 60);
         if ($d > 0) return $d . Translation::t('d') . ' ' . $h . Translation::t('h');
         if ($h > 0) return $h . Translation::t('h') . ' ' . $m . Translation::t('m');
         return $m . Translation::t('m');

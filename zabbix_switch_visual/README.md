@@ -16,7 +16,7 @@
 - ✅ Zabbix 7.0.x / 7.4.x（manifest_version = 2.0）
 - ✅ Zabbix 8.0.x（manifest_version = 2.0）
 
-当前版本：**1.8.24**。历史修复记录见 [CHANGELOG.md](CHANGELOG.md) 与 [DEPLOY.md](DEPLOY.md)。
+当前版本：**1.8.26**。历史修复记录见 [CHANGELOG.md](CHANGELOG.md) 与 [DEPLOY.md](DEPLOY.md)。
 
 ## 功能特性
 
@@ -132,6 +132,7 @@ bash install.sh
 | 现象 | 处理 |
 |---|---|
 | 面板显示“未找到端口” | 检查主机是否正确、监控项键值模式是否与模板实际 key 匹配 |
+| 部分交换机不显示品牌标记或型号 | 1.8.26 起按最小 `itemid` 稳定读取 `system.objectid` / `system.hw.model`，`lastvalue` 为空时回退读取历史值；请确认模板存在对应监控项 |
 | 1G 端口显示 7.5Gbps、利用率 800% | 检查“每秒变化 + ×8”预处理项的 `params` 字段识别；1.8.21 起已兼容 Zabbix 7.0 API |
 | 12/28/36/44 口设备后半段 RJ45 被识别为 SFP | 1.8.20 起按标准机箱规格判定铜口数量 |
 | 堆叠设备丢失端口 | 1.8.20 起接口名型 key 使用完整接口名作为身份 |
@@ -144,7 +145,7 @@ bash install.sh
 
 ```
 zabbix_switch_visual/
-├── manifest.json               # 模块清单（版本 1.8.24）
+├── manifest.json               # 模块清单（版本 1.8.26）
 ├── Widget.php                  # 模块入口
 ├── install.sh                  # 一键部署脚本
 ├── README.md / README_en.md    # 使用文档
