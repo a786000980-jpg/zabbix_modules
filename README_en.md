@@ -1,0 +1,53 @@
+# Zabbix Switch Visual (customized fork)
+
+[中文](README.md)
+
+> **Origin and attribution**
+>
+> - Original author: [@X-Mars](https://github.com/X-Mars)
+> - Upstream module: [X-Mars/zabbix_modules / zabbix_switch_visual](https://github.com/X-Mars/zabbix_modules/tree/master/zabbix_switch_visual)
+> - This repository is maintained by [@a786000980-jpg](https://github.com/a786000980-jpg) and contains modifications made for custom operational requirements. It is **not maintained by the original author**, who does not provide support for this fork.
+> - Upstream credit: [Mauro Serafini's Zabbix Switch Visual Widget](https://github.com/Mauro-Serafini/Zabbix-Switch-Visual-Widget). That attribution is retained.
+
+This repository contains a single module, `zabbix_switch_visual`: a dashboard widget that renders switch ports as a physical chassis panel with RJ45/SFP status, speed, bidirectional traffic, errors, problems, a summary bar and hover details.
+
+## Module
+
+- [zabbix_switch_visual](./zabbix_switch_visual/) — version **1.8.24**
+  - [Chinese docs](./zabbix_switch_visual/README.md) · [English docs](./zabbix_switch_visual/README_en.md) · [Changelog](./zabbix_switch_visual/CHANGELOG.md) · [Deployment](./zabbix_switch_visual/DEPLOY.md)
+
+## Main changes from upstream
+
+- Module-level Chinese localization for labels, hover details and the summary bar.
+- Severity-based problem colouring: red for high/disaster, amber for warning/average, gray for link-down ports.
+- Bidirectional utilization display (↓RX% ↑TX%) instead of receive-only.
+- Traffic unit and "change per second" preprocessing detection fixes; raw error counters no longer treated as error rates.
+- Full interface names used as port identity for stacked / multi-slot devices.
+- Correct down-duration calculation, with "down for" and "problem for" separated.
+- Persistent drag-and-drop port ordering; `install.sh` adapted for both full-repo clones and standalone directories.
+
+See [CHANGELOG.md](./zabbix_switch_visual/CHANGELOG.md) for the complete fix list.
+
+## Compatibility
+
+- Zabbix 6.0.x (set `manifest_version` to 1.0)
+- Zabbix 7.0.x / 7.4.x / 8.0.x (manifest_version 2.0)
+
+## Quick install
+
+```bash
+# Zabbix 7.4 / 8.0
+git clone https://github.com/a786000980-jpg/zabbix_modules.git /usr/share/zabbix/ui/modules/
+
+# Zabbix 6.0 / 7.0
+git clone https://github.com/a786000980-jpg/zabbix_modules.git /usr/share/zabbix/modules/
+
+# Zabbix 6.0 only
+sed -i 's/"manifest_version": 2.0/"manifest_version": 1.0/' /usr/share/zabbix/modules/zabbix_switch_visual/manifest.json
+```
+
+Then scan and enable **Switch Visual Panel** under Administration → Modules, and add the widget to a dashboard. See the module [README](./zabbix_switch_visual/README.md) for details.
+
+## License
+
+Zabbix license terms apply: https://www.zabbix.com/license . Retain original author and upstream third-party attribution when redistributing.
