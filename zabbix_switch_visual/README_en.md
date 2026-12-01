@@ -29,6 +29,24 @@ Current version: **1.8.24**. See [CHANGELOG.md](CHANGELOG.md) for the fix histor
 - Summary bar: port counts, uptime, serial, CPU, memory, temperature (maximum of multiple sensors, all shown on hover), PoE power/capacity and fan status.
 - Built-in EN → zh_CN translation: labels switch to Chinese automatically when the frontend user language starts with `zh`.
 
+## Screenshots
+
+![Qianxin NSG5500 panel](images/1.png)
+
+Figure 1: Qianxin NSG5500 firewall, 10-port chassis with summary bar (ports 5/10, uptime, temperature).
+
+![Sangfor AD panel](images/2.png)
+
+Figure 2: Sangfor AD appliance, 8-port panel with port labels and speed colouring.
+
+![28-port switch panel](images/3.png)
+
+Figure 3: 28-port switch in a two-row layout, with CPU, memory, temperature and fan summary.
+
+![Port hover details](images/4.png)
+
+Figure 4: Hover details for `GigabitEthernet1/0/38` showing RJ45 type, warning status, 1 Gbps speed, 0 bps RX / 976.5 Mbps TX, TX utilization 97.65% and the active "bandwidth utilization high" problem.
+
 ## Installation
 
 ```bash

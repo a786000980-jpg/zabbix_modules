@@ -16,6 +16,10 @@
 - [zabbix_switch_visual](./zabbix_switch_visual/) — 当前版本 **1.8.24**
   - [中文文档](./zabbix_switch_visual/README.md) · [English](./zabbix_switch_visual/README_en.md) · [变更记录](./zabbix_switch_visual/CHANGELOG.md) · [部署说明](./zabbix_switch_visual/DEPLOY.md)
 
+![交换机面板效果预览](./zabbix_switch_visual/images/1.png)
+
+更多实际环境截图见 [模块文档](./zabbix_switch_visual/README.md)。
+
 ## 运维脚本：禁用仪表盘幻灯片播放（仅 Zabbix 8.0）
 
 - [完整操作手册](./zabbix-no-slideshow/README.md)（适用版本、备份、应用、回滚、验证与排错）
