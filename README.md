@@ -9,12 +9,25 @@
 > - 本仓库由 [@a786000980-jpg](https://github.com/a786000980-jpg) 在原作者项目基础上，根据自定义运维需求修改并重新发布，**不是原作者维护的版本**。原作者不承担本修改版的问题支持。
 > - 上游致谢：[Mauro Serafini 的 Zabbix Switch Visual Widget](https://github.com/Mauro-Serafini/Zabbix-Switch-Visual-Widget)，相关署名予以保留。
 
-本仓库仅包含 `zabbix_switch_visual` 一个模块：交换机端口可视化仪表盘组件，以机箱面板形式展示 RJ45/SFP 端口状态、速率、双向流量、错误包与告警，并提供汇总栏和悬浮详情。
+本仓库包含 `zabbix_switch_visual` 模块与 `zabbix-no-slideshow` 运维脚本：前者以机箱面板形式展示 RJ45/SFP 端口状态、速率、双向流量、错误包与告警，并提供汇总栏和悬浮详情；后者用于禁用 Zabbix 8.0 仪表盘的幻灯片自动轮播。
 
 ## 模块
 
 - [zabbix_switch_visual](./zabbix_switch_visual/) — 当前版本 **1.8.24**
   - [中文文档](./zabbix_switch_visual/README.md) · [English](./zabbix_switch_visual/README_en.md) · [变更记录](./zabbix_switch_visual/CHANGELOG.md) · [部署说明](./zabbix_switch_visual/DEPLOY.md)
+
+## 运维脚本：禁用仪表盘幻灯片播放（仅 Zabbix 8.0）
+
+- [完整操作手册](./zabbix-no-slideshow/README.md)（适用版本、备份、应用、回滚、验证与排错）
+- 脚本：`zabbix-no-slideshow/zabbix-no-slideshow-v2.sh`
+
+```bash
+sudo bash zabbix-no-slideshow/zabbix-no-slideshow-v2.sh -c   # 只检查状态，不改动
+sudo bash zabbix-no-slideshow/zabbix-no-slideshow-v2.sh      # 应用禁用
+sudo bash zabbix-no-slideshow/zabbix-no-slideshow-v2.sh -r   # 回滚（不恢复数据库 auto_start）
+```
+
+采用 CSS 隐藏按钮、JS 禁用自动播放、数据库 `auto_start=0` 三层机制。**仅支持 Zabbix 8.0，6.x / 7.x 请勿使用。**
 
 ## 相对原项目的主要修改
 

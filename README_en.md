@@ -9,12 +9,25 @@
 > - This repository is maintained by [@a786000980-jpg](https://github.com/a786000980-jpg) and contains modifications made for custom operational requirements. It is **not maintained by the original author**, who does not provide support for this fork.
 > - Upstream credit: [Mauro Serafini's Zabbix Switch Visual Widget](https://github.com/Mauro-Serafini/Zabbix-Switch-Visual-Widget). That attribution is retained.
 
-This repository contains a single module, `zabbix_switch_visual`: a dashboard widget that renders switch ports as a physical chassis panel with RJ45/SFP status, speed, bidirectional traffic, errors, problems, a summary bar and hover details.
+This repository contains the `zabbix_switch_visual` module and a `zabbix-no-slideshow` ops script: the widget renders switch ports as a physical chassis panel with RJ45/SFP status, speed, bidirectional traffic, errors, problems, a summary bar and hover details; the script disables dashboard slideshow auto-play on Zabbix 8.0.
 
 ## Module
 
 - [zabbix_switch_visual](./zabbix_switch_visual/) — version **1.8.24**
   - [Chinese docs](./zabbix_switch_visual/README.md) · [English docs](./zabbix_switch_visual/README_en.md) · [Changelog](./zabbix_switch_visual/CHANGELOG.md) · [Deployment](./zabbix_switch_visual/DEPLOY.md)
+
+## Ops script: disable dashboard slideshow (Zabbix 8.0 only)
+
+- [Full operation manual](./zabbix-no-slideshow/README.md) (compatibility, backup, apply, rollback, verification and troubleshooting)
+- Script: `zabbix-no-slideshow/zabbix-no-slideshow-v2.sh`
+
+```bash
+sudo bash zabbix-no-slideshow/zabbix-no-slideshow-v2.sh -c   # status check only
+sudo bash zabbix-no-slideshow/zabbix-no-slideshow-v2.sh      # apply
+sudo bash zabbix-no-slideshow/zabbix-no-slideshow-v2.sh -r   # rollback (does not restore DB auto_start)
+```
+
+It hides the slideshow button via CSS, disables auto-play in JavaScript and sets `auto_start=0` in the database. **Zabbix 8.0 only; do not use on 6.x / 7.x.**
 
 ## Main changes from upstream
 
